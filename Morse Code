@@ -1,0 +1,145 @@
+import time
+import board
+import digitalio
+
+button = digitalio.DigitalInOut(board.A1)
+button.direction = digitalio.Direction.INPUT
+button.pull = digitalio.Pull.UP
+
+led = digitalio.DigitalInOut(board.LED)
+led.direction = digitalio.Direction.OUTPUT
+
+time_unit = .2
+
+letters = []
+dotsdashes = []
+
+letter_hash = {
+    (0,1): 'A',
+    (1,0,0,0): 'B',
+    (1,0,1,0): 'C',
+    (1,0,0): 'D',
+    (0,): 'E',
+    (0,0,1,0): 'F',
+    (1,1,0): 'G',
+    (0,0,0,0): 'H',
+    (0,0): 'I',
+    (0,1,1,1): 'J',
+    (1,0,1): 'K',
+    (0,1,0,0): 'L',
+    (1,1): 'M',
+    (1,0): 'N',
+    (1,1,1): 'O',
+    (0,1,1,0): 'P',
+    (1,1,0,1): 'Q',
+    (0,1,0): 'R',
+    (0,0,0): 'S',
+    (1,): 'T',
+    (0,0,1): 'U',
+    (0,0,0,1): 'V',
+    (0,1,1): 'W',
+    (1,0,0,1): 'X',
+    (1,0,1,1): 'Y',
+    (1,1,0,0): 'Z'
+}
+
+time_start = 0
+print("Press fast for fast mode, hold for practice mode")
+while button.value == True:
+    time.sleep(.01)
+    
+while button.value == False:
+    time_start += .01
+    time.sleep(.01)
+    
+if time_start < .3:
+    print("fast mode")
+    practice_mode = False
+    
+else:
+    print("practice mode")
+    practice_mode = True
+
+time_off = 0
+
+while True:
+    
+    if button.value == False:
+        
+        led.value = False
+        time_off = 0
+        time_press = 0
+        
+        while button.value == False:
+            
+            time_press += .01
+            time.sleep(.01)
+            
+        
+        if practice_mode:
+            
+            if time_press > time_unit * 7:
+
+                print("".join(letters))
+                letters = []
+                
+            elif time_press > time_unit * 3:
+                
+                test = []
+                
+                while dotsdashes:
+                    
+                    test.append(dotsdashes.pop(0))
+                    
+                try:
+                    
+                    letters.append(letter_hash[tuple(test)])
+                    
+                except:
+                    
+                    print("")
+        
+        elif time_press > time_unit * 3 and practice_mode == False: 
+            
+            letters.pop()
+            print("removed previous letter")
+            
+        elif time_press > time_unit * 1:
+            
+            print("dash")
+            dotsdashes.append(1)
+            
+        else:
+            
+            print("dot")
+            dotsdashes.append(0)
+            
+    else:
+        
+        time_off += .01
+        time.sleep(0.01)
+        
+        if time_off > 1.5 and dotsdashes:
+            
+            test = []
+            led.value = True
+            
+            while dotsdashes:
+                
+                test.append(dotsdashes.pop(0))
+                
+            try:
+                
+                #print(letter_hash[tuple(test)])
+                letters.append(letter_hash[tuple(test)])
+                
+            except:
+                
+                print("")
+                    
+        if time_off > 5 and letters:
+            
+            print("".join(letters))
+            letters = []
+
+    
